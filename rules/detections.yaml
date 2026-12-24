@@ -1,0 +1,66 @@
+rules:
+  - id: SSH-001
+    name: SSH Brute Force Attack
+    log_type: auth
+    severity: HIGH
+    mitre_id: T1110.001
+    mitre_tactic: Credential Access
+    description: Multiple failed SSH login attempts from a single IP address.
+    threshold: 5
+    remediation: "Block source IP at firewall/fail2ban, disable SSH password authentication, and enforce key-based login."
+
+  - id: SSH-002
+    name: SSH Password Spraying
+    log_type: auth
+    severity: HIGH
+    mitre_id: T1110.003
+    mitre_tactic: Credential Access
+    description: Failed SSH login attempts targeting multiple distinct usernames from a single IP.
+    threshold: 3
+    remediation: "Block source IP, audit targeted accounts, and implement rate-limiting on port 22."
+
+  - id: SSH-003
+    name: Potential Compromised Account (Brute Force Success)
+    log_type: auth
+    severity: CRITICAL
+    mitre_id: T1078
+    mitre_tactic: Initial Access
+    description: Successful SSH login immediately following multiple failed attempts from the same IP.
+    threshold: 3
+    remediation: "Immediately isolate host, terminate active SSH sessions, rotate compromised credentials, and check for persistence."
+
+  - id: WEB-001
+    name: SQL Injection Attempt
+    log_type: web
+    severity: HIGH
+    mitre_id: T1190
+    mitre_tactic: Initial Access
+    description: Suspicious SQL syntax detected in HTTP request URI.
+    patterns:
+      - "(?i)(union(\\s|%20)+select)"
+      - "(?i)('(\\s|%20)*or(\\s|%20)*'1'(\\s|%20)*=(\\s|%20)*'1)"
+      - "(?i)(sleep\\(|benchmark\\(|drop(\\s|%20)+table)"
+      - "(?i)(--|;|%27|%3b).*?(select|insert|update|delete|drop)"
+    remediation: "Inspect application logs for successful exploitation, enforce parameterized queries, and deploy WAF rules."
+
+  - id: WEB-002
+    name: Path Traversal Attempt
+    log_type: web
+    severity: HIGH
+    mitre_id: T1083
+    mitre_tactic: Discovery
+    description: Attempt to access restricted system files via directory traversal sequences.
+    patterns:
+      - "(\\.\\./|%2e%2e%2f|%2e%2e/)"
+      - "(?i)(/etc/passwd|/etc/shadow|win\\.ini|boot\\.ini)"
+    remediation: "Sanitize file path inputs, restrict web server file permissions, and block the offending IP."
+
+  - id: WEB-003
+    name: Directory Brute-Force / Web Scanning
+    log_type: web
+    severity: MEDIUM
+    mitre_id: T1595.003
+    mitre_tactic: Reconnaissance
+    description: High volume of HTTP 404 responses from a single IP indicating automated directory scanning.
+    threshold: 5
+    remediation: "Rate-limit or block scanner IP and ensure sensitive files (.env, backups, admin panels) are not exposed."

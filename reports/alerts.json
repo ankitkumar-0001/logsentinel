@@ -1,0 +1,111 @@
+{
+  "generated_at": "2026-12-24T18:44:38",
+  "alert_count": 6,
+  "alerts": [
+    {
+      "rule_id": "SSH-003",
+      "name": "Potential Compromised Account (Brute Force Success)",
+      "severity": "CRITICAL",
+      "mitre_id": "T1078",
+      "mitre_tactic": "Initial Access",
+      "source_ip": "103.42.91.17",
+      "event_count": 5,
+      "first_seen": "Dec 24 08:40:02",
+      "last_seen": "Dec 24 08:40:15",
+      "details": "Successful login as 'ankit' after 4 failed attempts.",
+      "evidence": [
+        "Dec 24 08:40:11 prod-web-01 sshd[1204]: Failed password for ankit from 103.42.91.17 port 60120 ssh2",
+        "Dec 24 08:40:15 prod-web-01 sshd[1205]: Accepted password for ankit from 103.42.91.17 port 60124 ssh2"
+      ],
+      "remediation": "Immediately isolate host, terminate active SSH sessions, rotate compromised credentials, and check for persistence."
+    },
+    {
+      "rule_id": "SSH-001",
+      "name": "SSH Brute Force Attack",
+      "severity": "HIGH",
+      "mitre_id": "T1110.001",
+      "mitre_tactic": "Credential Access",
+      "source_ip": "185.220.101.42",
+      "event_count": 6,
+      "first_seen": "Dec 24 08:15:10",
+      "last_seen": "Dec 24 08:15:20",
+      "details": "6 failed SSH attempts targeting user(s): root",
+      "evidence": [
+        "Dec 24 08:15:10 prod-web-01 sshd[1045]: Failed password for root from 185.220.101.42 port 44120 ssh2",
+        "Dec 24 08:15:12 prod-web-01 sshd[1046]: Failed password for root from 185.220.101.42 port 44122 ssh2",
+        "Dec 24 08:15:14 prod-web-01 sshd[1047]: Failed password for root from 185.220.101.42 port 44125 ssh2"
+      ],
+      "remediation": "Block source IP at firewall/fail2ban, disable SSH password authentication, and enforce key-based login."
+    },
+    {
+      "rule_id": "SSH-002",
+      "name": "SSH Password Spraying",
+      "severity": "HIGH",
+      "mitre_id": "T1110.003",
+      "mitre_tactic": "Credential Access",
+      "source_ip": "45.155.205.88",
+      "event_count": 4,
+      "first_seen": "Dec 24 08:22:01",
+      "last_seen": "Dec 24 08:22:13",
+      "details": "Targeted 4 distinct usernames: admin, deploy, postgres, ubuntu",
+      "evidence": [
+        "Dec 24 08:22:01 prod-web-01 sshd[1102]: Failed password for invalid user admin from 45.155.205.88 port 53210 ssh2",
+        "Dec 24 08:22:05 prod-web-01 sshd[1103]: Failed password for invalid user ubuntu from 45.155.205.88 port 53214 ssh2",
+        "Dec 24 08:22:09 prod-web-01 sshd[1104]: Failed password for invalid user deploy from 45.155.205.88 port 53219 ssh2"
+      ],
+      "remediation": "Block source IP, audit targeted accounts, and implement rate-limiting on port 22."
+    },
+    {
+      "rule_id": "WEB-001",
+      "name": "SQL Injection Attempt",
+      "severity": "HIGH",
+      "mitre_id": "T1190",
+      "mitre_tactic": "Initial Access",
+      "source_ip": "91.134.188.21",
+      "event_count": 2,
+      "first_seen": "24/Dec/2026:09:05:12 +0530",
+      "last_seen": "24/Dec/2026:09:05:18 +0530",
+      "details": "Matched 2 malicious request(s) via User-Agent: sqlmap/1.7",
+      "evidence": [
+        "91.134.188.21 - - [24/Dec/2026:09:05:12 +0530] \"GET /login?user=admin'%20OR%20'1'='1 HTTP/1.1\" 200 1842 \"-\" \"sqlmap/1.7\"",
+        "91.134.188.21 - - [24/Dec/2026:09:05:18 +0530] \"GET /products?id=1%20UNION%20SELECT%20username,password%20FROM%20users-- HTTP/1.1\" 500 512 \"-\" \"sqlmap/1.7\""
+      ],
+      "remediation": "Inspect application logs for successful exploitation, enforce parameterized queries, and deploy WAF rules."
+    },
+    {
+      "rule_id": "WEB-002",
+      "name": "Path Traversal Attempt",
+      "severity": "HIGH",
+      "mitre_id": "T1083",
+      "mitre_tactic": "Discovery",
+      "source_ip": "194.26.135.77",
+      "event_count": 2,
+      "first_seen": "24/Dec/2026:09:10:03 +0530",
+      "last_seen": "24/Dec/2026:09:10:07 +0530",
+      "details": "Matched 2 malicious request(s) via User-Agent: curl/8.4.0",
+      "evidence": [
+        "194.26.135.77 - - [24/Dec/2026:09:10:03 +0530] \"GET /download?file=../../../../etc/passwd HTTP/1.1\" 403 162 \"-\" \"curl/8.4.0\"",
+        "194.26.135.77 - - [24/Dec/2026:09:10:07 +0530] \"GET /static/%2e%2e/%2e%2e/etc/shadow HTTP/1.1\" 403 162 \"-\" \"curl/8.4.0\""
+      ],
+      "remediation": "Sanitize file path inputs, restrict web server file permissions, and block the offending IP."
+    },
+    {
+      "rule_id": "WEB-003",
+      "name": "Directory Brute-Force / Web Scanning",
+      "severity": "MEDIUM",
+      "mitre_id": "T1595.003",
+      "mitre_tactic": "Reconnaissance",
+      "source_ip": "203.0.113.55",
+      "event_count": 6,
+      "first_seen": "24/Dec/2026:09:15:01 +0530",
+      "last_seen": "24/Dec/2026:09:15:06 +0530",
+      "details": "6 HTTP 404 responses detected (User-Agent: Gobuster/3.6)",
+      "evidence": [
+        "203.0.113.55 - - [24/Dec/2026:09:15:01 +0530] \"GET /.env HTTP/1.1\" 404 153 \"-\" \"Gobuster/3.6\"",
+        "203.0.113.55 - - [24/Dec/2026:09:15:02 +0530] \"GET /wp-admin HTTP/1.1\" 404 153 \"-\" \"Gobuster/3.6\"",
+        "203.0.113.55 - - [24/Dec/2026:09:15:03 +0530] \"GET /phpmyadmin HTTP/1.1\" 404 153 \"-\" \"Gobuster/3.6\""
+      ],
+      "remediation": "Rate-limit or block scanner IP and ensure sensitive files (.env, backups, admin panels) are not exposed."
+    }
+  ]
+}
